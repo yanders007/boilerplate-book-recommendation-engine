@@ -3,14 +3,12 @@ import json
 cells = {
     3: """# add your code here - consider creating a new cell for each section of code
 # Remove users with fewer than 200 ratings and books with fewer
-# than 100 ratings, as instructed.
+# than 100 ratings, counting both on the original data.
 user_counts = df_ratings['user'].value_counts()
-df_ratings = df_ratings[df_ratings['user'].isin(
-    user_counts[user_counts >= 200].index)]
-
 book_counts = df_ratings['isbn'].value_counts()
-df_ratings = df_ratings[df_ratings['isbn'].isin(
-    book_counts[book_counts >= 100].index)]
+df_ratings = df_ratings[
+    df_ratings['user'].isin(user_counts[user_counts >= 200].index)
+    & df_ratings['isbn'].isin(book_counts[book_counts >= 100].index)]
 
 # Join titles, then build a book-by-user rating matrix.
 df = df_ratings.merge(df_books, on='isbn')
@@ -30,7 +28,6 @@ def get_recommends(book=""):
          float(distances.flatten()[i])]
         for i in range(1, 6)
     ]
-    # Farthest of the five neighbours first, as in the example.
     recommended.sort(key=lambda item: item[1], reverse=True)
     return [book, recommended]
 """,
@@ -45,7 +42,8 @@ zip_code = chr(10).join([
     "with zipfile.ZipFile('book-crossings.zip') as z:",
     "    z.extractall('.')",
 ])
-src1 = src1.replace('!unzip book-crossings.zip', zip_code)
+if '!unzip book-crossings.zip' in src1:
+    src1 = src1.replace('!unzip book-crossings.zip', zip_code)
 nb['cells'][1]['source'] = src1.splitlines(keepends=True)
 
 for index, source in cells.items():
